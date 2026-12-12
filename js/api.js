@@ -42,7 +42,8 @@ function checkProfile(p) {
     bedrijf_link: cleanLink(p.bedrijfLink),
     rol: p.rol || null,
     bedrijfsgrootte: p.bedrijfsgrootte || null,
-    gratis_check: !!p.gratisCheck
+    gratis_check: !!p.gratisCheck,
+    mail_scenario: !!p.mailScenario
   };
 }
 function checkLogin(email, wachtwoord) {
@@ -97,7 +98,7 @@ function localApi() {
 
   const view = (email, a) => ({
     id: a.id, email, weergavenaam: a.profiel.weergavenaam, bedrijf: a.profiel.bedrijf,
-    bedrijfLink: a.profiel.bedrijf_link, linkStatus: 'goed'
+    bedrijfLink: a.profiel.bedrijf_link, linkStatus: 'goed', mailScenario: !!a.profiel.mail_scenario
   });
 
   function user() {
@@ -160,6 +161,15 @@ function localApi() {
       return { ok: true };
     },
     async leaderboard(limit = 10, pending) { return board(limit, pending); },
+    // Wil de speler een mail als er een nieuw scenario klaarstaat?
+    async setMailInvite(on) {
+      const email = store.get(K.sessie, null);
+      const all = accounts();
+      if (!email || !all[email]) throw new ApiError('Log eerst in.', 'sessie');
+      all[email].profiel.mail_scenario = !!on;
+      store.set(K.accounts, all);
+      return { user: user() };
+    },
     async requestCall(data) {
       const list = store.get(K.gesprekken, []);
       list.push({ ...data, ts: Date.now() });
@@ -208,7 +218,8 @@ function supabaseApi(cfg) {
       user: {
         id: tokens.user.id, email: tokens.user.email,
         weergavenaam: profiel.weergavenaam, bedrijf: profiel.bedrijf,
-        bedrijfLink: profiel.bedrijf_link || null, linkStatus: profiel.link_status || 'wacht'
+        bedrijfLink: profiel.bedrijf_link || null, linkStatus: profiel.link_status || 'wacht',
+        mailScenario: !!profiel.mail_scenario
       }
     };
     store.set(K, sess);
@@ -223,7 +234,7 @@ function supabaseApi(cfg) {
   }
 
   async function loadProfile(tokens) {
-    const rows = await call('/rest/v1/profielen?select=weergavenaam,bedrijf,bedrijf_link,link_status&id=eq.' + tokens.user.id, {
+    const rows = await call('/rest/v1/profielen?select=weergavenaam,bedrijf,bedrijf_link,link_status,mail_scenario&id=eq.' + tokens.user.id, {
       headers: { Authorization: 'Bearer ' + tokens.access_token }, auth: false
     });
     return (rows && rows[0]) || { weergavenaam: tokens.user.email.split('@')[0], bedrijf: '' };
@@ -283,6 +294,14 @@ function supabaseApi(cfg) {
         out.zouZijn = Number(Array.isArray(p) ? p[0] : p);
       }
       return out;
+    },
+    async setMailInvite(on) {
+      await fresh();
+      if (!sess) throw new ApiError('Log eerst in.', 'sessie');
+      await call('/rest/v1/profielen?id=eq.' + sess.user.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: { mail_scenario: !!on } });
+      sess.user.mailScenario = !!on;
+      store.set(K, sess);
+      return { user: sess.user };
     },
     async requestCall(data) {
       await fresh();

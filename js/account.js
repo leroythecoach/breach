@@ -38,15 +38,92 @@ export function nextRelease(from) {
   }
   return '';
 }
-// De datum van het volgende scenario wordt alleen genoemd als het ook echt klaarstaat in
-// scenarios/index.json. Zo belooft het spel geen datum waar niets achter zit.
+// Het startscherm noemt de datum van het volgende scenario alleen als het ook echt klaarstaat in
+// scenarios/index.json. Het eindscherm telt af: naar die datum, of anders naar de eerstvolgende
+// dag van het vaste ritme.
 let upcoming = '';
+let upcomingIso = '';
 export function setUpcoming(isoDate) {
+  upcomingIso = isoDate || '';
   upcoming = isoDate
     ? new Date(isoDate + 'T00:00:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })
     : '';
 }
 const rhythm = () => 'Elke ' + releaseDays() + ' staat er een nieuw scenario klaar.' + (upcoming ? ' Het volgende: ' + upcoming + '.' : '');
+
+// gepland = het staat echt klaar in scenarios/index.json. Anders is het de eerstvolgende dag van
+// het vaste ritme: dat is een verwachting, geen toezegging.
+export function nextMoment(now = new Date()) {
+  if (upcomingIso) {
+    const d = new Date(upcomingIso + 'T00:00:00');
+    if (d > now) return { when: d, gepland: true };
+  }
+  for (let i = 1; i <= 7; i++) {
+    const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (CONFIG.releaseDagen.includes(t.getDay())) return { when: t, gepland: false };
+  }
+  return null;
+}
+// "2 dagen en 5 uur", "5 uur en 12 minuten", "12 minuten"
+export function countdownText(ms) {
+  const min = Math.max(1, Math.ceil(ms / 60000));
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  const m = min % 60;
+  const n = (v, one, many) => v + ' ' + (v === 1 ? one : many);
+  if (d > 0) return n(d, 'dag', 'dagen') + (h ? ' en ' + n(h, 'uur', 'uur') : '');
+  if (h > 0) return n(h, 'uur', 'uur') + (m ? ' en ' + n(m, 'minuut', 'minuten') : '');
+  return n(m, 'minuut', 'minuten');
+}
+// Het blok op het eindscherm: wanneer het volgende scenario er is, en de uitnodiging per mail.
+function nextHTML(b) {
+  const next = nextMoment();
+  if (!next) return '';
+  const when = next.when;
+  // De echte versie telt alleen af naar een scenario dat ook echt is ingepland. Het prototype laat
+  // de aftelling altijd zien, als voorbeeld, en zegt dat erbij.
+  const count = next.gepland || local();
+  const me = api.user();
+  const day = when.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  let mail;
+  if (!me) {
+    mail = '<p>Maak een account en vink de uitnodiging aan. Dan krijg je een mail zodra het klaarstaat en kun je meteen verder klimmen.</p>';
+  } else if (me.mailScenario) {
+    mail = '<p>Je krijgt een uitnodiging op <b>' + esc(me.email) + '</b> zodra het klaarstaat.' +
+      ' <button class="linkbtn" type="button" data-acc="mail-off">Liever geen mail</button></p>';
+  } else {
+    mail = '<p>Wil je een mail zodra het klaarstaat?</p>' +
+      '<div class="start-row"><button class="btn green" type="button" data-acc="mail-on">Ja, mail me de uitnodiging</button></div>';
+  }
+  const top = b && b.ik && b.ik.pos <= 10;
+  const seen = me
+    ? (top
+      ? 'Je staat in de top 10. Zolang je daar blijft, ziet elke ondernemer die speelt <b>' + esc(me.bedrijf) + '</b> op de ranglijst.'
+      : 'Kom in de top 10 en elke ondernemer die speelt, ziet <b>' + esc(me.bedrijf) + '</b> op de ranglijst.')
+    : 'Wie in de top 10 staat, is met zijn bedrijfsnaam zichtbaar voor elke ondernemer die speelt.';
+  return '<div class="next">' +
+    '<p class="eyebrow">Volgende scenario</p>' +
+    (count
+      ? '<p class="next-count" id="next-line">Over <b id="next-count" data-at="' + when.getTime() + '">' + countdownText(when - Date.now()) + '</b> staat er een nieuw scenario klaar.</p>' +
+        '<p class="note">' + day.charAt(0).toUpperCase() + day.slice(1) + '. Elke ' + releaseDays() + ' komt er een bij.</p>'
+      : '<p class="next-count">Elke ' + releaseDays() + ' staat er een nieuw scenario klaar.</p>') +
+    mail +
+    '<p>' + seen + '</p>' +
+    (local()
+      ? '<p class="note">Prototype: ' + (next.gepland ? 'er' : 'deze aftelling is een voorbeeld, er staat nog geen volgend scenario ingepland. Er') +
+        ' wordt nog geen mail verstuurd. Je score staat alleen op dit apparaat, dus andere spelers zien je nog niet.</p>'
+      : '') +
+  '</div>';
+}
+// de aftelling loopt mee zolang het eindscherm open staat
+setInterval(() => {
+  const el = document.getElementById('next-count');
+  if (!el) return;
+  const ms = Number(el.dataset.at) - Date.now();
+  if (ms > 0) { el.textContent = countdownText(ms); return; }
+  const line = document.getElementById('next-line');
+  if (line) line.textContent = 'Het nieuwe scenario staat klaar. Ververs de pagina om het te spelen.';
+}, 20000);
 
 /* ---------- startscherm ---------- */
 
@@ -108,6 +185,7 @@ function authHTML() {
           '<div class="field"><label for="a-grootte">Aantal medewerkers</label><select id="a-grootte" name="bedrijfsgrootte" required>' +
             '<option value="">Kies…</option><option>1 tot 10</option><option>11 tot 50</option><option>51 tot 250</option><option>Meer dan 250</option></select></div>' +
           '<label class="check wide"><input type="checkbox" name="gratisCheck"><span>Ik wil ook de gratis check: een overzicht van wat er van mijn bedrijf op internet zichtbaar is.</span></label>' +
+          '<label class="check wide"><input type="checkbox" name="mailScenario"><span>Mail me een uitnodiging als er een nieuw scenario klaarstaat. Afmelden kan in elke mail.</span></label>' +
           '<label class="check wide"><input type="checkbox" name="akkoord" required><span>Ik ga akkoord met de ' + privacy + '. Mijn naam en bedrijfsnaam komen op de ranglijst.</span></label>'
         : '') +
       '<p class="auth-err wide" id="auth-err" role="alert" hidden></p>' +
@@ -156,7 +234,7 @@ async function submitAuth(form) {
     if (signup) {
       const res = await api.signUp({
         email: f.get('email'), wachtwoord: f.get('wachtwoord'), weergavenaam: f.get('weergavenaam'), bedrijf: f.get('bedrijf'),
-        bedrijfLink: f.get('bedrijfLink'), rol: f.get('rol'), bedrijfsgrootte: f.get('bedrijfsgrootte'), gratisCheck: !!f.get('gratisCheck')
+        bedrijfLink: f.get('bedrijfLink'), rol: f.get('rol'), bedrijfsgrootte: f.get('bedrijfsgrootte'), gratisCheck: !!f.get('gratisCheck'), mailScenario: !!f.get('mailScenario')
       });
       if (res.bevestigen) {
         $('.auth-win').innerHTML = '<h2>Bevestig je e-mailadres</h2><p>We hebben je een mail gestuurd. Klik op de link in die mail en log daarna hier in. Je score van deze ronde blijft staan zolang je dit venster open laat.</p>' +
@@ -243,9 +321,10 @@ function statusHTML(b, score, error) {
   if (!me) {
     return '<p class="eyebrow">Bewaar je score</p>' +
       '<h2>Maak een account en zet je ' + nl(score) + ' punten op de ranglijst.</h2>' +
-      '<p>' + (b && b.zouZijn ? 'Met deze score zou je nu op plek <b>' + b.zouZijn + '</b> staan. ' : '') + rhythm() + ' Met elk scenario kun je hoger komen.</p>' +
+      '<p>' + (b && b.zouZijn ? 'Met deze score zou je nu op plek <b>' + b.zouZijn + '</b> staan. ' : '') + 'Met elk scenario kun je hoger komen.</p>' +
       '<div class="start-row"><button class="btn green big" type="button" data-acc="signup">Account maken</button>' +
-      '<button class="btn" type="button" data-acc="login">Ik heb al een account</button></div>';
+      '<button class="btn" type="button" data-acc="login">Ik heb al een account</button></div>' +
+      nextHTML(b);
   }
   if (error) {
     return '<p class="eyebrow">Niet bewaard</p><h2>Je score kon niet worden bewaard.</h2><p>' + esc(error) + '</p>' +
@@ -256,7 +335,8 @@ function statusHTML(b, score, error) {
     ? ' De link naar je bedrijf wordt aanklikbaar zodra we hem hebben nagekeken.' : '';
   return '<p class="eyebrow">Opgeslagen · ' + esc(me.weergavenaam) + '</p>' +
     '<h2>' + where + '</h2>' +
-    '<p>' + rhythm() + ' Met elk scenario kun je hoger komen.' + wait + '</p>';
+    '<p>Met elk scenario kun je hoger komen.' + wait + '</p>' +
+    nextHTML(b);
 }
 
 export async function mountEnd() {
@@ -319,6 +399,10 @@ document.addEventListener('click', (e) => {
   else if (a === 'close') closeAuth();
   else if (a === 'logout') api.signOut().then(() => hooks.onChange());
   else if (a === 'retry') mountEnd();
+  else if (a === 'mail-on' || a === 'mail-off') {
+    t.disabled = true;
+    api.setMailInvite(a === 'mail-on').then(() => mountEnd(), () => { t.disabled = false; });
+  }
 });
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'auth-form') { e.preventDefault(); submitAuth(e.target); }

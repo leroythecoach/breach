@@ -395,6 +395,13 @@ body.pc-open .objective, body.pc-open .toast, body.pc-open .crosshair, body.pc-o
 /* De brug naar het aanbod en de ranglijst zijn altijd groen, ook als de aanval erdoor kwam. */
 .bridge, .bridge ~ .card { --accent: var(--green); --accent-soft: rgba(47, 208, 114, .12); }
 .bridge h2 { margin-bottom: 8px; }
+.next { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line2); }
+.next p { margin-bottom: 10px; }
+.next .eyebrow { margin-bottom: 8px; }
+.next-count { font-size: clamp(19px, 3vw, 23px); line-height: 1.3; color: var(--ink); font-weight: 700; }
+.next-count b { color: var(--green); font-variant-numeric: tabular-nums; }
+.next .start-row { margin-bottom: 12px; }
+.linkbtn { cursor: pointer; padding: 0; background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 13.5px; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 18px; }
 .field { display: grid; gap: 6px; min-width: 0; }
 .field.wide { grid-column: 1 / -1; }
