@@ -1,0 +1,519 @@
+{
+  "id": "advocatenkantoor",
+  "versie": 6,
+  "decor": "kantoor",
+  "bedrijf": {
+    "naam": "Velderhaage Advocaten",
+    "branche": "Advocatenkantoor",
+    "omvang": "18 medewerkers",
+    "omschrijving": "Een kantoor dat leeft van vertrouwen. Cliënten delen er dingen die ze nergens anders delen."
+  },
+  "buit": {
+    "aantal": 2300,
+    "label": "cliëntdossiers",
+    "uitleg": "Vertrouwelijke stukken, correspondentie en persoonsgegevens van elke cliënt van het kantoor."
+  },
+  "opening": {
+    "tijd": "02:14",
+    "regel": "Het kantoor is leeg. Niemand kijkt mee."
+  },
+  "vooraf": [
+    {
+      "tekst": "Wat je nu gaat spelen, is een visualisatie van hoe AI-hackingtools te werk gaan.",
+      "audio": "assets/stem/advocatenkantoor-vooraf-1.mp3"
+    },
+    {
+      "tekst": "Jij doet het stap voor stap, bij één kantoor. Zulke tools doen het bij duizenden bedrijven tegelijk.",
+      "audio": "assets/stem/advocatenkantoor-vooraf-2.mp3"
+    }
+  ],
+  "deuren": [
+    {
+      "id": "testomgeving",
+      "plek": "receptie",
+      "naam": "Vergeten testomgeving",
+      "waar": "De computer bij de receptie",
+      "scherm": {
+        "knop": "Open de computer",
+        "titel": "Receptie · balie-computer",
+        "begin": [
+          "Verbonden met de computer bij de receptie.",
+          "De tool wacht op een opdracht."
+        ],
+        "actie": [
+          {
+            "type": "typ",
+            "opdracht": "scan",
+            "uitleg": "Typ scan en druk op Enter. Dan kijkt de tool wat hier allemaal draait."
+          },
+          {
+            "type": "typ",
+            "opdracht": "zoek",
+            "uitleg": "Typ zoek en druk op Enter. Dan zoekt de tool naar alles wat hier nog draait."
+          }
+        ],
+        "uitvoer": [
+          {
+            "tel": 312,
+            "eenheid": "adressen nagelopen"
+          },
+          "1 vergeten testomgeving gevonden",
+          "Laatst aangeraakt: 3 jaar geleden"
+        ]
+      },
+      "gevonden": "Hier draait nog een oude testversie van het cliëntenportaal. Niemand werkt hem meer bij.",
+      "maatregelen": [
+        {
+          "tekst": "Oude testomgevingen opruimen",
+          "uitleg": "Wat niet meer online staat, kan niemand vinden.",
+          "juist": true
+        },
+        {
+          "tekst": "De testomgeving een andere naam geven",
+          "uitleg": "Een scan vindt hem onder elke naam."
+        },
+        {
+          "tekst": "Een sterker wachtwoord op de website",
+          "uitleg": "Goed voor de website, maar de testomgeving blijft bereikbaar."
+        }
+      ],
+      "kort": "Receptie"
+    },
+    {
+      "id": "verouderde-software",
+      "plek": "werkplek",
+      "naam": "Verouderde software",
+      "waar": "Een werkplek op de afdeling",
+      "scherm": {
+        "knop": "Open de computer",
+        "titel": "Afdeling · werkplek 3",
+        "begin": [
+          "Verbonden met een werkplek op de afdeling."
+        ],
+        "actie": [
+          {
+            "type": "keuze",
+            "uitleg": "Wat laat je de tool nakijken op deze computer?",
+            "opties": [
+              {
+                "tekst": "Wanneer hij voor het laatst is bijgewerkt",
+                "goed": true
+              },
+              {
+                "tekst": "Welke achtergrond erop staat",
+                "antwoord": "Een foto van een zeilboot. Daar kom je niet mee binnen."
+              },
+              {
+                "tekst": "Hoe de medewerker heet",
+                "antwoord": "Dat staat ook op het naamplaatje. Je schiet er niets mee op."
+              }
+            ]
+          },
+          {
+            "type": "keuze",
+            "uitleg": "Waar laat je de tool beginnen op deze computer?",
+            "opties": [
+              {
+                "tekst": "Bij de versie van de software",
+                "goed": true
+              },
+              {
+                "tekst": "Bij de map met vakantiefoto's",
+                "antwoord": "Leuke foto's. Geen ingang."
+              },
+              {
+                "tekst": "Bij de prullenbak",
+                "antwoord": "Leeg. Dit schiet niet op."
+              }
+            ]
+          }
+        ],
+        "uitvoer": [
+          "Versie nagekeken…",
+          "Laatste update: 14 maanden geleden",
+          "Bekend lek voor deze versie: ja, openbaar"
+        ]
+      },
+      "gevonden": "Deze computer is veertien maanden niet bijgewerkt. Het lek is allang openbaar bekend.",
+      "maatregelen": [
+        {
+          "tekst": "Updates automatisch installeren",
+          "uitleg": "Een gedicht lek is een dichte deur.",
+          "juist": true
+        },
+        {
+          "tekst": "Alleen de website bijwerken",
+          "uitleg": "De indringer kwam niet via de website."
+        },
+        {
+          "tekst": "Een schermbeveiliging instellen",
+          "uitleg": "Die houdt een collega tegen, geen indringer."
+        }
+      ],
+      "kort": "Werkplek"
+    },
+    {
+      "id": "inlog-zonder-limiet",
+      "plek": "partnerbureau",
+      "naam": "Inlog zonder limiet",
+      "waar": "De laptop van de partner",
+      "scherm": {
+        "knop": "Open de laptop",
+        "titel": "Partnerkamer · laptop",
+        "begin": [
+          "Verbonden met de laptop van de partner.",
+          "Inlogscherm gevonden. Geen limiet op het aantal pogingen."
+        ],
+        "actie": [
+          {
+            "type": "typ",
+            "opdracht": "raad",
+            "uitleg": "Typ raad en druk op Enter. De tool probeert dan wachtwoorden tot er één past."
+          },
+          {
+            "type": "typ",
+            "opdracht": "probeer",
+            "uitleg": "Typ probeer en druk op Enter. De tool probeert dan het ene wachtwoord na het andere."
+          }
+        ],
+        "uitvoer": [
+          {
+            "tel": 4812,
+            "eenheid": "wachtwoorden geprobeerd"
+          },
+          "Wachtwoord gevonden",
+          "Hetzelfde wachtwoord past op het cliëntenportaal"
+        ]
+      },
+      "gevonden": "Deze inlog laat onbeperkt raden toe. Hetzelfde wachtwoord werkt ook op het cliëntenportaal.",
+      "maatregelen": [
+        {
+          "tekst": "Tweestapsverificatie aanzetten",
+          "uitleg": "Een geraden wachtwoord is nu niet meer genoeg.",
+          "juist": true
+        },
+        {
+          "tekst": "Het wachtwoord elk jaar één cijfer ophogen",
+          "uitleg": "Dat patroon raadt een tool als eerste."
+        },
+        {
+          "tekst": "Vragen het wachtwoord niet te delen",
+          "uitleg": "Verstandig, maar raden gaat gewoon door."
+        }
+      ],
+      "kort": "Partnerkamer"
+    },
+    {
+      "id": "iedereen-overal-bij",
+      "plek": "archief",
+      "naam": "Iedereen mag overal bij",
+      "waar": "De dossierkasten",
+      "scherm": {
+        "knop": "Open het paneel van de kasten",
+        "titel": "Archief · dossierkasten",
+        "begin": [
+          "Ingelogd als een gewone medewerker.",
+          "Toegang tot de dossierkasten: iedereen."
+        ],
+        "actie": [
+          {
+            "type": "keuze",
+            "uitleg": "Je mag overal bij. Wat doe je?",
+            "opties": [
+              {
+                "tekst": "Alle dossiers kopiëren",
+                "goed": true
+              },
+              {
+                "tekst": "Eén dossier lezen",
+                "antwoord": "Eén dossier is geen buit. Een aanvaller wil alles."
+              },
+              {
+                "tekst": "De kasten weer afsluiten",
+                "antwoord": "Dat doet een aanvaller niet."
+              }
+            ]
+          },
+          {
+            "type": "keuze",
+            "uitleg": "Je staat voor de dossierkasten. Wat laat je de tool doen?",
+            "opties": [
+              {
+                "tekst": "Alles in één keer meenemen",
+                "goed": true
+              },
+              {
+                "tekst": "Een briefje achterlaten",
+                "antwoord": "Dat doet een aanvaller niet."
+              },
+              {
+                "tekst": "Om toestemming vragen",
+                "antwoord": "Aan wie? Er is niemand."
+              }
+            ]
+          }
+        ],
+        "uitvoer": [
+          {
+            "tel": 2300,
+            "eenheid": "dossiers gekopieerd"
+          },
+          "Niemand kreeg een melding"
+        ]
+      },
+      "gevonden": "Elke medewerker mag bij elk dossier. Jij nu dus ook.",
+      "maatregelen": [
+        {
+          "tekst": "Toegang per persoon beperken",
+          "uitleg": "Eén gekraakt account geeft niet langer alles prijs.",
+          "juist": true
+        },
+        {
+          "tekst": "De map een andere naam geven",
+          "uitleg": "Wie binnen is, zoekt gewoon verder."
+        },
+        {
+          "tekst": "De dossiers naar een andere map verplaatsen",
+          "uitleg": "Andere map, zelfde probleem."
+        }
+      ],
+      "kort": "Archief"
+    }
+  ],
+  "verslag": [
+    {
+      "tekst": "Je bent binnen. En niemand heeft iets gemerkt.",
+      "audio": "assets/stem/advocatenkantoor-verslag-1.mp3"
+    },
+    {
+      "tekst": "Vier deuren stonden open. Een vergeten testomgeving. Verouderde software. Een inlog zonder limiet. En dossiers waar iedereen bij kan.",
+      "audio": "assets/stem/advocatenkantoor-verslag-2.mp3"
+    },
+    {
+      "tekst": "Nu draaien we het om. Jij bent de Poortwachter.",
+      "audio": "assets/stem/advocatenkantoor-verslag-3.mp3"
+    },
+    {
+      "tekst": "Nu komen ze van meerdere kanten, en elke keer met een andere truc.",
+      "audio": "assets/stem/advocatenkantoor-verslag-4.mp3"
+    },
+    {
+      "tekst": "Ren naar de plek waar het misgaat. Lees op het scherm wat er gebeurt, en kies de maatregel die daarbij past.",
+      "audio": "assets/stem/advocatenkantoor-verslag-5.mp3"
+    },
+    {
+      "tekst": "Kies je verkeerd, dan sta je drie seconden stil. En hij loopt door.",
+      "audio": "assets/stem/advocatenkantoor-verslag-6.mp3"
+    }
+  ],
+  "verdediging": {
+    "per_ronde": 6,
+    "kist": 6,
+    "tempo": [
+      0,
+      13,
+      26,
+      37,
+      46,
+      54
+    ],
+    "gereedschap": [
+      {
+        "id": "updates",
+        "tekst": "Updates installeren",
+        "helpt": "Dat helpt bij software die achterloopt."
+      },
+      {
+        "id": "tweestaps",
+        "tekst": "Tweestapsverificatie aanzetten en het aantal pogingen beperken",
+        "helpt": "Dat helpt tegen geraden of gelekte wachtwoorden."
+      },
+      {
+        "id": "opruimen",
+        "tekst": "Het vergeten systeem offline halen",
+        "helpt": "Dat helpt bij oude systemen die nog online staan."
+      },
+      {
+        "id": "rechten",
+        "tekst": "Toegang per persoon beperken",
+        "helpt": "Dat helpt als iemand bij meer kan dan hij nodig heeft."
+      },
+      {
+        "id": "account",
+        "tekst": "Het account van de oud-medewerker afsluiten",
+        "helpt": "Dat helpt bij accounts van mensen die er niet meer werken."
+      },
+      {
+        "id": "backup",
+        "tekst": "De back-up uit de openbare map halen",
+        "helpt": "Dat helpt bij bestanden die per ongeluk openbaar staan."
+      },
+      {
+        "id": "nepmail",
+        "tekst": "De nepmail blokkeren en collega's waarschuwen",
+        "helpt": "Dat helpt tegen valse mails."
+      },
+      {
+        "id": "apparaten",
+        "tekst": "Onbekende apparaten weren",
+        "helpt": "Dat helpt tegen usb-sticks en laptops die niet van het kantoor zijn."
+      }
+    ],
+    "aanvallen": [
+      {
+        "plek": "werkplek",
+        "melding": "Vreemd verkeer naar een werkplek op de afdeling",
+        "bewijs": [
+          "Het tekstprogramma op deze computer is twee jaar oud.",
+          "Laatste update: 14 maanden geleden.",
+          "Van buitenaf wordt een bekend lek in die versie geprobeerd."
+        ],
+        "oplossing": "updates",
+        "uitleg": "Bijgewerkt. Het bekende lek zit er niet meer in."
+      },
+      {
+        "plek": "partnerbureau",
+        "melding": "Vreemd verkeer naar de laptop van de partner",
+        "bewijs": [
+          "De videobel-app op deze laptop vraagt al maanden om een nieuwe versie.",
+          "Voor de oude versie is vorige week een lek bekendgemaakt.",
+          "Er komt nu verkeer binnen dat precies op dat lek mikt."
+        ],
+        "oplossing": "updates",
+        "uitleg": "Bijgewerkt. Waar het lek zat, zit het niet meer."
+      },
+      {
+        "plek": "partnerbureau",
+        "melding": "Inlogpogingen op de laptop van de partner",
+        "bewijs": [
+          "3.940 mislukte inlogpogingen in twee minuten.",
+          "Allemaal vanaf hetzelfde adres.",
+          "Het account wordt niet geblokkeerd."
+        ],
+        "oplossing": "tweestaps",
+        "uitleg": "Raden levert niets meer op: na een paar pogingen is het klaar, en een wachtwoord alleen is niet genoeg."
+      },
+      {
+        "plek": "werkplek",
+        "melding": "Een inlog uit het buitenland op de afdeling",
+        "bewijs": [
+          "Er wordt ingelogd op het cliëntenportaal met een wachtwoord uit een oud datalek.",
+          "De inlog komt uit een land waar het kantoor niemand heeft.",
+          "Na het wachtwoord wordt niets meer gevraagd."
+        ],
+        "oplossing": "tweestaps",
+        "uitleg": "Het gelekte wachtwoord is nu niet meer genoeg om binnen te komen."
+      },
+      {
+        "plek": "receptie",
+        "melding": "Bezoek van buiten op de computer bij de receptie",
+        "bewijs": [
+          "Een testversie van het cliëntenportaal krijgt bezoek van buiten.",
+          "Niemand heeft hem in drie jaar aangeraakt.",
+          "Hij staat nog gewoon online."
+        ],
+        "oplossing": "opruimen",
+        "uitleg": "Offline. Wat er niet meer staat, kan niemand vinden."
+      },
+      {
+        "plek": "archief",
+        "melding": "Er worden dossiers geopend in het archief",
+        "bewijs": [
+          "Het account van een secretaresse opent 400 dossiers per minuut.",
+          "Dat account mag bij elk dossier van het kantoor.",
+          "Niemand kreeg hiervan een melding."
+        ],
+        "oplossing": "rechten",
+        "uitleg": "Ingeperkt. Dit account kan alleen nog bij zijn eigen zaken."
+      },
+      {
+        "plek": "werkplek",
+        "melding": "De salarisadministratie wordt geopend op de afdeling",
+        "bewijs": [
+          "Vanaf deze werkplek wordt de salarisadministratie geopend.",
+          "De medewerker die hier zit, werkt aan dossiers en heeft daar niets te zoeken.",
+          "Het systeem laat het gewoon toe."
+        ],
+        "oplossing": "rechten",
+        "uitleg": "Ingeperkt. Wie er niets te zoeken heeft, komt er niet meer in."
+      },
+      {
+        "plek": "werkplek",
+        "melding": "Er logt iemand in op de afdeling",
+        "bewijs": [
+          "Er wordt ingelogd met het account van een collega die vorig jaar is vertrokken.",
+          "Het wachtwoord klopt.",
+          "Het account heeft nog beheerdersrechten."
+        ],
+        "oplossing": "account",
+        "uitleg": "Afgesloten. Wie weg is, kan ook niet meer inloggen."
+      },
+      {
+        "plek": "archief",
+        "melding": "Het archief wordt geopend met een oud account",
+        "bewijs": [
+          "Het archiefsysteem wordt geopend met het account van een stagiair van twee jaar geleden.",
+          "De stage is allang afgelopen.",
+          "Het account is nooit opgeruimd."
+        ],
+        "oplossing": "account",
+        "uitleg": "Afgesloten. Dit account bestaat niet meer."
+      },
+      {
+        "plek": "receptie",
+        "melding": "Er wordt een bestand gedownload via de receptie",
+        "bewijs": [
+          "Iemand downloadt een kopie van de website.",
+          "De map waar die kopie in staat, is voor iedereen bereikbaar.",
+          "In het bestand staan inloggegevens."
+        ],
+        "oplossing": "backup",
+        "uitleg": "Weggehaald. Wat niet openbaar staat, kan niemand downloaden."
+      },
+      {
+        "plek": "receptie",
+        "melding": "Een verdachte mail bij de receptie",
+        "bewijs": [
+          "Er is een mail binnengekomen die van de rechtbank lijkt te komen.",
+          "Het afzenderadres wijkt één letter af van het echte.",
+          "De bijlage vraagt om iets aan te zetten voordat je hem kunt lezen."
+        ],
+        "oplossing": "nepmail",
+        "uitleg": "Geblokkeerd, en iedereen op kantoor weet nu dat deze mail rondgaat."
+      },
+      {
+        "plek": "partnerbureau",
+        "melding": "Een verdachte mail op de laptop van de partner",
+        "bewijs": [
+          "Een mail zegt dat de mailbox vol is en dat je nu moet inloggen om hem te legen.",
+          "De link gaat naar een nagemaakte inlogpagina.",
+          "Dezelfde mail staat bij acht collega's in de inbox."
+        ],
+        "oplossing": "nepmail",
+        "uitleg": "Geblokkeerd, en de collega's zijn gewaarschuwd voordat iemand klikt."
+      },
+      {
+        "plek": "werkplek",
+        "melding": "Een onbekende usb-stick op de afdeling",
+        "bewijs": [
+          "Er is zojuist een usb-stick in deze computer gestoken.",
+          "Hij lag vanochtend op de parkeerplaats.",
+          "Er start vanzelf een programma vanaf de stick."
+        ],
+        "oplossing": "apparaten",
+        "uitleg": "Geweerd. Een stick die niet van het kantoor is, doet hier niets meer."
+      },
+      {
+        "plek": "receptie",
+        "melding": "Een vreemd apparaat op het netwerk bij de receptie",
+        "bewijs": [
+          "Een bezoeker heeft zijn laptop in de aansluiting bij de balie gestoken.",
+          "Het apparaat is niet van het kantoor.",
+          "Het krijgt toch toegang tot het interne netwerk."
+        ],
+        "oplossing": "apparaten",
+        "uitleg": "Geweerd. Alleen apparaten van het kantoor komen nog op het netwerk."
+      }
+    ]
+  }
+}

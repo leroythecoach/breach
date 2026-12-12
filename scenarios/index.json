@@ -1,0 +1,9 @@
+{
+  "scenarios": [
+    {
+      "id": "advocatenkantoor",
+      "bestand": "advocatenkantoor.json",
+      "vanaf": "2026-12-11"
+    }
+  ]
+}

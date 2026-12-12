@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Night Gate">
+  <defs>
+    <linearGradient id="ngSilver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".52" stop-color="#d7dce1"/>
+      <stop offset="1" stop-color="#9aa0a7"/>
+    </linearGradient>
+    <linearGradient id="ngTile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15181b"/>
+      <stop offset="1" stop-color="#090a0b"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#ngTile)" stroke="#2a2f34" stroke-width="1.5"/>
+  <path d="M20 45 V19 L44 45 V19" fill="none" stroke="url(#ngSilver)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
