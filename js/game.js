@@ -13,6 +13,21 @@ const PARAMS = new URLSearchParams(location.search);
 const app = document.getElementById('app');
 const worldEl = document.getElementById('world');
 const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+// Aanraken of muis en toetsenbord? Begint als gok op het apparaat en volgt daarna wat de speler
+// echt gebruikt, zodat ook een laptop met aanraakscherm of een tablet met toetsenbord klopt.
+let touchMode = coarse;
+function setTouch(on) {
+  if (touchMode === on) return;
+  touchMode = on;
+  document.body.classList.toggle('touch', on);
+  const prompt = document.getElementById('prompt');
+  if (prompt) prompt.dataset.key = '';
+}
+document.body.classList.toggle('touch', touchMode);
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') setTouch(true);
+  else if (e.pointerType === 'mouse') setTouch(false);
+}, true);
 const SPEELBAAR_DAGEN = 7;   // zo lang blijft een scenario na zijn datum te spelen
 const RED = 0xff4d4d;
 const GREEN = 0x2fd072;
@@ -163,6 +178,7 @@ const walkHTML = () =>
   '<div class="prompt" id="prompt" hidden></div>' +
   '<p class="lockhint" id="lockhint" hidden>Klik in beeld om rond te kijken</p>' +
   '<div class="stick" id="stick" hidden><i id="stick-knob"></i></div>' +
+  '<div class="thumbs" id="thumbs" hidden aria-hidden="true"><span class="thumb-l"><i></i>lopen</span><span class="thumb-r">sleep om rond te kijken</span></div>' +
   '<div class="pc" id="pc" hidden></div>';
 
 function show(html) {
@@ -178,12 +194,12 @@ function setPhase(p) {
 /* ---------- invoer: lopen en rondkijken ---------- */
 
 const keys = new Set();
-const ctl = { lookX: 0, lookY: 0, drag: false, lastX: 0, lastY: 0, stickId: null, stickOX: 0, stickOY: 0, stickX: 0, stickY: 0, lookId: null };
+const ctl = { used: 0, lookX: 0, lookY: 0, drag: false, lastX: 0, lastY: 0, stickId: null, stickOX: 0, stickOY: 0, stickX: 0, stickY: 0, lookId: null };
 const walking = () => (S.phase === 'aanval' || S.phase === 'verdediging') && !PC.open;
 const locked = () => world && document.pointerLockElement === world.renderer.domElement;
 
 function requestLock() {
-  if (coarse || !world || locked()) return;
+  if (touchMode || !world || locked()) return;
   const el = world.renderer.domElement;
   try {
     const p = el.requestPointerLock && el.requestPointerLock();
@@ -201,11 +217,11 @@ function bindWorldInput() {
     if (e.pointerType === 'touch') {
       const r = el.getBoundingClientRect();
       if (e.clientX - r.left < r.width * 0.45 && ctl.stickId == null) {
-        ctl.stickId = e.pointerId; ctl.stickOX = e.clientX; ctl.stickOY = e.clientY; ctl.stickX = 0; ctl.stickY = 0;
+        ctl.used |= 1; ctl.stickId = e.pointerId; ctl.stickOX = e.clientX; ctl.stickOY = e.clientY; ctl.stickX = 0; ctl.stickY = 0;
         const stick = $('#stick');
         if (stick) { stick.hidden = false; stick.style.left = (e.clientX - r.left) + 'px'; stick.style.top = (e.clientY - r.top) + 'px'; }
       } else if (ctl.lookId == null) {
-        ctl.lookId = e.pointerId; ctl.lastX = e.clientX; ctl.lastY = e.clientY;
+        ctl.used |= 2; ctl.lookId = e.pointerId; ctl.lastX = e.clientX; ctl.lastY = e.clientY;
       }
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* niet elk apparaat */ }
       return;
@@ -256,7 +272,7 @@ document.addEventListener('keydown', (e) => {
   if (S.phase !== 'aanval' && S.phase !== 'verdediging') return;
   if (e.code === 'KeyE' && !e.repeat) { e.preventDefault(); interact(); return; }
   if (e.code === 'Escape') { if (PC.open) closeScreen(); return; }
-  if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code)) e.preventDefault();
+  if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code)) { e.preventDefault(); setTouch(false); }
   keys.add(e.code);
 });
 document.addEventListener('keyup', (e) => { keys.delete(e.code); });
@@ -335,18 +351,24 @@ function updateGuides(dt) {
   if (can >= 0) {
     const plek = S.phase === 'aanval' ? S.sc.deuren[can].plek : S.hits[can].plek;
     const knop = doorAt(plek).scherm.knop;
-    const key = can + '|' + S.phase;
+    const key = can + '|' + S.phase + '|' + touchMode;
     if (prompt.dataset.key !== key) {
       prompt.dataset.key = key;
-      prompt.innerHTML = coarse
-        ? '<button type="button" class="btn ' + (S.phase === 'aanval' ? 'red' : 'green') + '" id="open">' + esc(knop) + '</button>'
-        : '<kbd>E</kbd><span>' + esc(knop) + '</span>';
+      // Altijd een knop: tikken of klikken werkt op elk apparaat, E blijft de sneltoets.
+      prompt.innerHTML = '<button type="button" class="btn ' + (S.phase === 'aanval' ? 'red' : 'green') + '" id="open">' +
+        (touchMode ? '' : '<kbd>E</kbd>') + esc(knop) + '</button>';
     }
     prompt.hidden = false;
   } else {
     prompt.hidden = true;
   }
-  if (hint) hint.hidden = coarse || locked() || PC.open || !walking();
+  if (hint) hint.hidden = touchMode || locked() || PC.open || !walking();
+  // Op een aanraakscherm: laten zien waar de duimen horen, tot de speler beide gebruikt heeft.
+  const thumbs = $('#thumbs');
+  if (thumbs) {
+    thumbs.hidden = !touchMode || PC.open || !walking() || ctl.used === 3;
+    thumbs.dataset.used = String(ctl.used);
+  }
 
   // de pijlen op de vloer: vanaf waar je staat, om de zoveel tijd opnieuw uitgerekend
   G.pathT -= dt;
@@ -395,7 +417,7 @@ function interact() {
 
 /* ---------- het scherm van een computer ---------- */
 
-const PC = { open: false, door: -1, mode: '', queue: [], wait: 0, count: null, then: null, solved: false, closeIn: 0, key: '' };
+const PC = { typed: '', open: false, door: -1, mode: '', queue: [], wait: 0, count: null, then: null, solved: false, closeIn: 0, key: '' };
 
 function pcLine(text, cls) {
   const out = $('#pc-out');
@@ -459,7 +481,17 @@ function pcAction(door) {
   const a = S.acts[S.sc.deuren.indexOf(door)];
   const act = $('#pc-act');
   if (!act) return;
-  if (a.type === 'typ') {
+  if (a.type === 'typ' && touchMode) {
+    const spare = shuffle('tlmdkvwgh'.split('').filter((c) => !a.opdracht.includes(c))).slice(0, 3);
+    const letters = shuffle(Array.from(new Set(a.opdracht.split(''))).concat(spare));
+    PC.typed = '';
+    act.innerHTML =
+      '<p class="pc-hint">' + esc(a.uitleg) + '</p>' +
+      '<div class="pc-type tap"><span aria-hidden="true">&gt;</span><output id="pc-typed" aria-label="Opdracht"></output>' +
+        '<button type="button" class="pc-key" id="pc-back" aria-label="Wis een letter">⌫</button></div>' +
+      '<div class="pc-keys">' + letters.map((c) => '<button type="button" class="pc-key" data-key="' + c + '">' + c + '</button>').join('') +
+        '<button type="button" class="btn red" id="pc-enter">Enter</button></div>';
+  } else if (a.type === 'typ') {
     act.innerHTML =
       '<p class="pc-hint">' + esc(a.uitleg) + '</p>' +
       '<form class="pc-type" id="pc-form" autocomplete="off"><span aria-hidden="true">&gt;</span>' +
@@ -494,6 +526,9 @@ function pcSolve(door, echo) {
     if (actNow) {
       actNow.innerHTML = '<button type="button" class="btn red" id="pc-next">' + (last ? 'Weg hier' : 'Verder') + '</button>';
       $('#pc-next').focus({ preventScroll: true });
+      // de knop maakt het tekstvak kleiner: zorg dat de uitkomst in beeld blijft
+      const out = $('#pc-out');
+      if (out) out.scrollTop = out.scrollHeight;
     }
   });
 }
@@ -508,6 +543,15 @@ function pcTyped(value) {
   pcLine('Dat kent de tool niet. Typ: ' + want, 'warn');
   snd.sfx.wrong();
   if (input) { input.value = ''; input.focus({ preventScroll: true }); }
+  pcKey('');
+}
+// Een tik op een van de eigen toetsen ('' wist alles, '<' wist één letter).
+function pcKey(c) {
+  const out = $('#pc-typed');
+  if (!out) return;
+  PC.typed = c === '' ? '' : c === '<' ? PC.typed.slice(0, -1) : (PC.typed + c).slice(0, 14);
+  out.textContent = PC.typed;
+  if (c && c !== '<') snd.sfx.tick();
 }
 
 function pcPicked(k) {
@@ -646,7 +690,7 @@ function renderIntro() {
       '<p class="eyebrow">Vooraf</p>' +
       '<h1>Dit is een visualisatie van hoe AI-hackingtools te werk gaan.</h1>' +
       '<p class="spoken" id="spoken" aria-live="polite">&nbsp;</p>' +
-      '<ul class="keys">' + (coarse
+      '<ul class="keys">' + (touchMode
         ? '<li><b>Linkerduim</b>lopen</li><li><b>Rechterduim</b>rondkijken</li><li><b>Knop in beeld</b>een scherm openen</li>'
         : '<li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>lopen</li><li><span><kbd>Muis</kbd></span>rondkijken</li><li><span><kbd>E</kbd></span>een scherm openen</li>') +
       '</ul>' +
@@ -1163,6 +1207,9 @@ app.addEventListener('click', (e) => {
     S.sc = S.list.find((sc) => sc.id === t.dataset.scenario) || S.sc;
     return renderStart();
   }
+  if (t.dataset.key != null) return pcKey(t.dataset.key);
+  if (t.id === 'pc-back') return pcKey('<');
+  if (t.id === 'pc-enter') return pcTyped(PC.typed);
   if (t.classList.contains('measure')) {
     const tool = S.tools[Number(t.dataset.k)];
     const hit = S.hits[PC.inc];
@@ -1209,13 +1256,35 @@ function advance(dt) {
   else if (S.phase === 'verdediging') advanceDefense(dt);
   world.update(dt);
 }
+// Haalt het apparaat het niet, dan gaat de beeldkwaliteit een stap omlaag, tot het soepel loopt.
+// Alleen gemeten tijdens het lopen, en niet als het tabblad even op de achtergrond stond.
+const speed = { slow: 0, wait: 120 };
+function watchSpeed(raw) {
+  if (!world || !worldReady || !world.lowerQuality || document.hidden) return;
+  if (S.phase !== 'aanval' && S.phase !== 'verdediging') return;
+  if (raw > 0.25) return;
+  if (speed.wait > 0) { speed.wait -= 1; return; }
+  speed.slow = raw > 1 / 34 ? speed.slow + 1 : Math.max(0, speed.slow - 2);
+  if (speed.slow > 75) {
+    speed.slow = 0;
+    speed.wait = world.lowerQuality() ? 150 : 1e9;
+  }
+}
+
 function frame(ts) {
   requestAnimationFrame(frame);
-  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
+  const raw = lastTs ? (ts - lastTs) / 1000 : 0;
+  const dt = Math.min(0.05, raw);
   lastTs = ts;
   if (dt > 0 && running) advance(dt);
+  if (raw > 0 && running) watchSpeed(raw);
 }
-window.addEventListener('resize', () => { if (world) { world.resize(); if (!running && worldReady) world.update(0.016); } });
+const onResize = () => { if (world) { world.resize(); if (!running && worldReady) world.update(0.016); } };
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 250));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+// iOS: knijpen om in te zoomen hoort niet bij het spel
+document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 /* ---------- opstarten ---------- */
 
@@ -1289,7 +1358,7 @@ if (PARAMS.has('debug')) {
   window.__breach = {
     S, A, D, R, PC, G, keys, ctl, defInput, snd,
     get world() { return world; },
-    drawAttacks, legMeters,
+    drawAttacks, legMeters, setTouch, get touchMode() { return touchMode; },
     stop() { running = false; },
     tick(dt, n) { for (let i = 0; i < (n || 1); i++) advance(dt || 1 / 60); }
   };

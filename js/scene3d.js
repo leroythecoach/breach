@@ -77,7 +77,11 @@ export function createWorld(container, decorId) {
 
   const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   const renderer = new THREE.WebGLRenderer({ antialias: !coarse, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+  // Scherpte: begint op wat het scherm aankan, en kan tijdens het spelen omlaag (lowerQuality).
+  const basePixelRatio = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
+  const QUALITY = [1, 0.8, 0.64, 0.5];
+  let quality = 0;
+  renderer.setPixelRatio(basePixelRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.localClippingEnabled = true;
@@ -789,8 +793,7 @@ export function createWorld(container, decorId) {
     cutView = cut;
     officeMaterials.forEach((m) => { m.clippingPlanes = cut ? [cutPlane] : null; m.needsUpdate = true; });
     ceiling.forEach((o) => { o.visible = !cut; });
-    camera.fov = cut ? 42 : 68;
-    camera.updateProjectionMatrix();
+    applyFov();
     scene.fog.density = cut ? 0.006 : 0.03;
     hemi.intensity = cut ? 3.4 : 1.5;
     fill.intensity = cut ? 1.6 : 0;
@@ -811,7 +814,14 @@ export function createWorld(container, decorId) {
     time += dt;
     updateCamera(dt);
     updateArrows();
-    intruders.forEach((f) => { if (f.visible) f.userData.mark.rotation.y = time * 2; });
+    intruders.forEach((f) => {
+      if (!f.visible) return;
+      f.userData.mark.rotation.y = time * 2;
+      // Sta je bovenop een indringer, dan zou je dwars door zijn hoofd kijken. Dan valt zijn
+      // lijf weg; de ring op de grond, het licht en het teken boven hem blijven.
+      const near = !cutView && Math.hypot(camera.position.x - f.position.x, camera.position.z - f.position.z) < 0.85;
+      f.children.forEach((c) => { if (c !== f.userData.mark && c !== f.userData.halo && !c.isLight) c.visible = !near; });
+    });
     order.forEach((id) => {
       const st = stations[id];
       if (!st) return;
@@ -854,7 +864,23 @@ export function createWorld(container, decorId) {
     composer.setSize(w, h);
     bloom.resolution.set(w / 2, h / 2);
     camera.aspect = w / h;
+    applyFov();
+  }
+  // Op een staand scherm zou je door een smalle kier kijken. Daarom gaat de kijkhoek daar omhoog.
+  function applyFov() {
+    const base = cutView ? 42 : 68;
+    const widen = Math.max(1, Math.min(1.5, 1.3 / camera.aspect));
+    camera.fov = 2 * Math.atan(Math.tan(base * Math.PI / 360) * widen) * 180 / Math.PI;
     camera.updateProjectionMatrix();
+  }
+  // Eén stap minder scherp (en daarna zonder gloed). Geeft false als het niet lager kan.
+  function lowerQuality() {
+    if (quality >= QUALITY.length - 1) return false;
+    quality += 1;
+    renderer.setPixelRatio(Math.max(0.5, basePixelRatio * QUALITY[quality]));
+    if (quality >= 2) bloom.enabled = false;
+    resize();
+    return true;
   }
 
   // Waar staat een punt in beeld? Voor de tekstlabels die over de 3D-wereld liggen.
@@ -888,6 +914,7 @@ export function createWorld(container, decorId) {
 
   return {
     THREE, renderer, scene, camera, stations, order, intruder, intruders, guard,
+    lowerQuality, get quality() { return quality; },
     pathTo, pathLength, approach, placeOnPath, setArrowsPath, checkNet, netPos: net.pos,
     load, update, resize, setView, setStation, moveTo, travelTo, followOn, toScreen,
     placeOnRoute, placeAt, tint, burst,

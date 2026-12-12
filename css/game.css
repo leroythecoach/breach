@@ -176,7 +176,7 @@ body[data-phase="aanval"] .foot, body[data-phase="verslag"] .foot, body[data-pha
 .install i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--green); }
 .install span { position: relative; display: block; text-align: center; font-size: 12.5px; font-weight: 700; line-height: 26px; color: #070809; mix-blend-mode: normal; }
 .frost { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; padding: 20px; pointer-events: auto;
-  background: radial-gradient(closest-side, rgba(10, 20, 30, .55), rgba(120, 190, 255, .22)); box-shadow: inset 0 0 120px rgba(140, 200, 255, .45); }
+  background: radial-gradient(closest-side, rgba(6, 14, 22, .9), rgba(40, 80, 120, .6)); box-shadow: inset 0 0 120px rgba(140, 200, 255, .45); }
 .frost[hidden] { display: none; }
 .toast { position: absolute; left: 0; right: 0; margin: 0 auto; top: 148px; width: fit-content; max-width: calc(100% - 28px); padding: 9px 16px; border-radius: 999px; font-weight: 700; color: var(--ink); background: rgba(120, 20, 24, .92); border: 1px solid var(--red); }
 .toast[hidden] { display: none; }
@@ -456,6 +456,95 @@ body.pc-open .objective, body.pc-open .toast, body.pc-open .crosshair, body.pc-o
   .panel h2 { margin-bottom: 9px; }
   .rules li { padding: 10px 12px; }
   .cap-text { font-size: 15.5px; }
+}
+
+/* ---------- elk apparaat: telefoon, tablet, laptop met aanraakscherm ---------- */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-height: 100dvh; }
+button, .btn, a, label { touch-action: manipulation; }
+/* tijdens het spelen schuift, veert en zoomt de pagina niet mee */
+body[data-phase="vooraf"], body[data-phase="aanval"], body[data-phase="verslag"], body[data-phase="verdediging"] { overflow: hidden; overscroll-behavior: none; }
+body[data-phase="aanval"] .app, body[data-phase="verdediging"] .app { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pc-out, .pc-act { touch-action: pan-y; overscroll-behavior: contain; }
+/* ruimte voor de inkeping en de streep onderaan */
+.bar.hud { padding-top: max(14px, env(safe-area-inset-top)); padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+.report { bottom: max(22px, 5vh, env(safe-area-inset-bottom)); }
+.auth { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+/* de knop om een scherm te openen: tikken, klikken of E */
+.prompt .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 22px; }
+.prompt .btn kbd { background: rgba(4, 5, 6, .55); border-color: rgba(4, 5, 6, .3); color: var(--ink); }
+body.touch .prompt { bottom: max(150px, 21vh); }
+
+/* waar de duimen horen */
+.thumbs { position: absolute; inset: 0; pointer-events: none; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(236, 239, 242, .72); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.thumbs[hidden] { display: none; }
+.thumb-l { position: absolute; left: max(26px, env(safe-area-inset-left)); bottom: max(30px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 6px; }
+.thumb-l i { width: 84px; height: 84px; border-radius: 50%; border: 1px dashed rgba(236, 239, 242, .45); background: rgba(236, 239, 242, .05); }
+.thumb-r { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(58px, env(safe-area-inset-bottom)); max-width: 13ch; text-align: center; line-height: 1.35; }
+.thumbs[data-used="1"] .thumb-l, .thumbs[data-used="2"] .thumb-r { display: none; }
+
+/* typen zonder het toetsenbord van de telefoon */
+.pc-type.tap output { flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; padding: 0 13px; border-radius: 10px; background: #050607; border: 1px solid var(--line2); color: var(--ink); font: 18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .14em; }
+.pc-type.tap output:empty::before { content: "tik de letters"; color: var(--faint); font-size: 14px; letter-spacing: .02em; }
+.pc-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.pc-key { cursor: pointer; min-width: 46px; height: 46px; padding: 0 12px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line2); color: var(--ink); font: 700 18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.pc-key:active { background: var(--accent); border-color: var(--accent); color: #0a0c0e; }
+.pc-keys .btn { margin-left: auto; height: 46px; padding: 0 20px; }
+
+/* een telefoon op zijn kant: weinig hoogte, dus alles compacter */
+@media (max-height: 480px) {
+  .bar.hud { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 14px; }
+  .brand .game { display: none; }
+  .clock b { font-size: 24px; }
+  .report { bottom: max(10px, env(safe-area-inset-bottom)); max-height: calc(100dvh - 56px); overflow-y: auto; width: min(780px, calc(100% - 28px - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+  .report .eyebrow { display: none; }
+  .report h1 { font-size: 21px; margin-bottom: 8px; }
+  .spoken { font-size: 15.5px; min-height: 2.9em; margin-bottom: 10px; }
+  .keys { margin-bottom: 10px; }
+  .keys li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; font-size: 13px; }
+  .keys li b { display: inline; }
+  .start-row .btn, .form-foot .btn { width: auto; }
+  .objective { top: 50px; font-size: 13.5px; padding: 6px 14px; }
+  .alerts { top: 44px; }
+  .alerts li { padding: 4px 7px; gap: 2px; }
+  body[data-phase="verdediging"] .objective { top: 96px; }
+  .toast, body[data-phase="verdediging"] .toast { top: 132px; }
+  .prompt, body.touch .prompt { bottom: max(20px, env(safe-area-inset-bottom)); }
+  .pc { padding: 8px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
+  .pc-win { max-height: 100%; }
+  .pc-bar { padding: 6px 10px 6px 12px; }
+  .pc-out { min-height: 52px; padding: 9px 14px 3px; font-size: 13.5px; }
+  .pc-out p { margin-bottom: 4px; }
+  .pc-out .found { margin-top: 6px; padding: 8px 11px; font-size: 15px; }
+  .pc-act { padding: 6px 14px 10px; overflow-y: auto; }
+  .pc-hint { margin-bottom: 6px; font-size: 14.5px; }
+  .pc-opts { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pc-opt { min-height: 40px; padding: 7px 11px; font-size: 14px; }
+  .pc.verdediging { padding-top: 92px; }
+  /* de melding links, de maatregelen rechts: zo past alles zonder schuiven */
+  .pc.verdediging .pc-win { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); width: min(860px, 100%); }
+  .pc.verdediging .pc-bar { grid-column: 1 / -1; }
+  .pc.verdediging .pc-out { border-right: 1px solid var(--line2); overflow-y: auto; }
+  .pc.verdediging .pc-act { padding-top: 9px; }
+  .pc-opts.tools { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pc-opts.tools .pc-opt { min-height: 40px; padding: 6px 10px; font-size: 13px; line-height: 1.22; }
+  .pc-keys { margin-top: 7px; gap: 6px; }
+  .pc-key, .pc-keys .btn, .pc-type.tap output { height: 42px; min-height: 42px; }
+  .frost b { font-size: min(34vh, 150px); }
+  .frost span { font-size: 17px; }
+}
+
+/* de kleinste telefoons op hun kant */
+@media (max-height: 340px) {
+  .alerts { top: 40px; }
+  .alerts li { padding: 3px 6px; }
+  .alerts b { font-size: 10.5px; }
+  .pc.verdediging { padding-top: 80px; }
+  .pc.verdediging .pc-hint { display: none; }
+  .pc.verdediging .pc-out { font-size: 12.5px; }
+  .pc-opts.tools .pc-opt { min-height: 34px; padding: 4px 8px; font-size: 12px; line-height: 1.18; }
 }
 
 @media (prefers-reduced-motion: reduce) {
